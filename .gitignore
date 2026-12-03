@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# Jupyter / Notebooks
+.ipynb_checkpoints/
+
+# CAD / 3D temporary and cache artifacts
+*.vsp3.bak
+*.fcstd1
+*.blend1
+*.blend2
+*.tmp
+*.log
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+*~
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local environment secrets
+.env
+.env.*
+!.env.example

@@ -2,17 +2,18 @@
 title: "Architecture Governance & Directory Contract"
 tags: ["architecture", "governance", "unified-process"]
 created_at: "2026-12-03"
-last_updated_at: "2026-12-03"
+last_updated_at: "2026-12-04"
 ---
 
 # Architecture Governance & Directory Contract
 
 This directory serves as the authoritative **Maintainer / Engineering Plane** for `airzoo-aircraft`, governed by Unified Process (UP) documentation invariants and the Dual-Root Documentation Boundary.
 
-## 1. Dual-Root Boundary
+## 1. Documentation & Content Boundaries
 
-* **Customer / Reader Plane (`docs/`):** Living, mutable technical explanations, reference catalogs, tutorials, and how-to guides organized strictly under the four-quadrant Diataxis framework (`explanation/`, `reference/`, `how-to/`, `tutorials/`). Never place internal engineering ledgers or architectural decision records here.
-* **Maintainer / Engineering Plane (`architecture/`):** Authoritative Single Source of Truth (SSoT) for architectural trade-offs, design specifications, and governance records. Never place end-user tutorials or aircraft reference articles here.
+* **System / Operator Plane (`docs/`):** Living, mutable manuals strictly about **how to install, operate, and use this repository and toolchain**, organized under the four-quadrant Diataxis framework (`tutorials/`, `how-to/`, `reference/`, `explanation/`). **Invariant:** Never place aircraft facts, research notes, or internal engineering decision records here.
+* **Domain Content Plane (`aircraft/`):** All aircraft articles, research notes, bibliography, master registry, and compiled output visuals (`aircraft/visuals/`).
+* **Maintainer / Engineering Plane (`architecture/`):** Authoritative Single Source of Truth (SSoT) for repository architectural trade-offs, design specifications, and governance records. Never place end-user tutorials or aircraft reference articles here.
 
 ## 2. Canonical Directory Taxonomy
 

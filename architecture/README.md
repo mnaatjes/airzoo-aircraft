@@ -40,7 +40,7 @@ Directories are provisioned on demand as disciplines become active.
 | :--- | :--- | :--- | :--- |
 | Analysis & Design (ADRs) | `architecture/adr/` | Active | [ADR Index & Contract](adr/README.md) |
 | Analysis & Design (SDDs) | `architecture/designs/` | Provisioned on demand | — |
-| Requirements (Use Cases) | `architecture/use-cases/` | Provisioned on demand | — |
+| Requirements (Use Cases) | `architecture/use-cases/` | Active | [Use-Case Index & Contract](use-cases/README.md) |
 | Requirements (RFCs) | `architecture/rfcs/` | Provisioned on demand | — |
 | Project Management (Risk) | `architecture/risk/` | Provisioned on demand | — |
 | Interface Contracts (API) | `architecture/api/` | Provisioned on demand | — |

@@ -2,7 +2,7 @@
 title: "Architectural Decision Records (ADR) Index & Contract"
 tags: ["architecture", "adr", "madr", "governance"]
 created_at: "2026-12-03"
-last_updated_at: "2026-12-03"
+last_updated_at: "2026-12-04"
 ---
 
 # Architectural Decision Records (ADR) Index & Contract
@@ -25,7 +25,7 @@ This directory maintains immutable Architectural Decision Records (ADRs) for `ai
 
 | ID | Title | Status | Date | Supersedes |
 | :--- | :--- | :--- | :--- | :--- |
-| [ADR-0001](0001_two_tier_visual_toolchain_and_repo_layout.md) | Two-Tier Visual Engineering Toolchain and Repository Layout | Accepted | 2026-12-03 | — |
+| [ADR-0001](0001_two_tier_visual_toolchain_and_repo_layout.md) | Two-Tier Visual Engineering Toolchain and Repository Layout | Proposed | 2026-12-04 | — |
 
 ## 3. Canonical MADR 3.0 Frontmatter Template
 

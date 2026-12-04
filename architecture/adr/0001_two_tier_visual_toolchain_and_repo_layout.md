@@ -64,7 +64,51 @@ The repository requires a version-controllable, reproducible visual toolchain, b
    * `assets/`: Raw vector (SVG), parametric CAD sources, tracked airfoil coordinates (`assets/airfoils/`), and citation-backed specification manifests (`assets/specs/`).
    * `architecture/`: Internal Unified Process governance plane (`architecture/adr/`, etc.).
 
-### 4.2 Positive Consequences
+### 4.2 Full Directory Topology
+
+```text
+airzoo-aircraft/
+|-- .gitignore                                # Python, CAD/3D cache, OS & editor ignores
+|-- README.md                                 # Top-level repository overview & toolchain guide
+|-- pyproject.toml                            # Python environment & Core/Geometry dependencies
+|-- architecture/                             # Maintainer / Engineering Plane (Unified Process)
+|   |-- README.md                             # Dual-root governance contract & discipline index
+|   |-- adr/                                  # Immutable Architectural Decision Records (MADR 3.0)
+|   |   |-- README.md                         # MADR 3.0 contract & sequential decision index
+|   |   \-- 0001_two_tier_visual_toolchain_and_repo_layout.md
+|   |-- designs/                              # Software Design Documents (IEEE 1016, on demand)
+|   |-- use-cases/                            # RUP Use-Case Specifications (on demand)
+|   |-- rfcs/                                 # Collaborative Engineering RFCs (on demand)
+|   |-- risk/                                 # Boehm Master Risk Register (on demand)
+|   \-- api/                                  # OpenAPI / AsyncAPI Contracts (on demand)
+|-- docs/                                     # Customer / Reader Plane (Diataxis Framework)
+|   |-- explanation/                          # Aerodynamic & subsystem theory articles
+|   |-- reference/                            # Aircraft specs, component catalogs & tables
+|   |-- how-to/                               # Toolchain setup & authoring runbooks
+|   |-- tutorials/                            # Guided onboarding & walkthroughs
+|   \-- assets/
+|       \-- generated/                        # Deterministic compiled visual artifacts
+|           |-- diagrams/                     # Compiled D2 & Schemdraw SVGs
+|           |-- plots/                        # Compiled Matplotlib & AeroSandbox SVGs
+|           |-- projections/                  # OpenVSP & CadQuery 2D orthographic SVGs
+|           |-- renders/                      # Shaded & cutaway PNGs (Blender/PyVista)
+|           \-- models/                       # Browser-ready 3D meshes (.glb, .stl)
+|-- assets/                                   # Authoritative Parametric Data & Raw Sources
+|   |-- specs/                                # Single-source-of-truth YAML manifests
+|   |   |-- schema.json                       # JSON Schema enforcing units, citations & fidelity
+|   |   \-- <aircraft-or-part>.yaml           # Citation-backed dimensions & lofting tables
+|   |-- airfoils/                             # Tracked UIUC / NASA airfoil coordinate files (.dat)
+|   |-- diagrams/                             # Raw D2 (.d2) and manual SVG sources
+|   \-- cad/                                  # Archival CAD files (.vsp3, .step)
+\-- scripts/                                  # Reproducible Validation & Rendering Pipeline
+    |-- validate_specs.py                     # Pre-render schema, unit & citation validator
+    |-- diagrams/                             # D2 & Schemdraw schematic generators
+    |-- plots/                                # Matplotlib & AeroSandbox plot generators
+    |-- openvsp/                              # OpenVSP parametric 3-view & mesh generators
+    \-- cadquery/                             # CadQuery parametric component & cutaway generators
+```
+
+### 4.3 Positive Consequences
 
 * Every engineering figure—from aerodynamic polars to 3D component cutaways—is reproducible from version-controlled source code and citation-backed parametric specifications.
 * Explicit `verified` / `derived` / `estimated` fidelity tags prevent estimated conceptual geometry from being mistaken for primary engineering tolerances.
@@ -72,7 +116,7 @@ The repository requires a version-controllable, reproducible visual toolchain, b
 * Compiled SVG/PNG outputs render natively on GitHub, while `.glb` exports enable interactive browser-based 3D inspection via `<model-viewer>` without requiring desktop CAD software.
 * Strict `docs/` vs. `architecture/` partitioning preserves clean reader documentation alongside governance records.
 
-### 4.3 Negative Consequences
+### 4.4 Negative Consequences
 
 * Contributors working on Geometry Tier assets must install additional native dependencies (OpenVSP, CadQuery/OCCT, and optionally headless Blender or PyVista).
 * Authoring and validating citation-backed YAML manifests (`assets/specs/`) adds upfront rigor before rendering new aircraft or components.

@@ -28,45 +28,59 @@ The repository requires a version-controllable, reproducible visual toolchain, b
 
 1. **Mermaid-Only Markdown:** Rely exclusively on inline Mermaid diagrams and manually sourced external raster images.
 2. **Manual GUI CAD & Vector Illustration Only:** Author all diagrams and aircraft drawings manually in GUI tools (Inkscape, Blender, FreeCAD) and commit binary/SVG exports without scripted generation or tracked parameter provenance.
-3. **Two-Tier Scripted Visual Pipeline + Tracked Parametric Data + 5-Folder Domain/System Layout:** Adopt a Core Tier (Markdown, Mermaid, D2, Python `matplotlib`/`schemdraw`/`aerosandbox`) and Geometry Tier (OpenVSP + CadQuery) driven by citation-backed YAML specs in `data/specs/`, outputting browser-ready visuals into `aircraft/visuals/`, with `aircraft/` holding all aircraft content/research/bibliography/registry, `docs/` strictly holding system/toolchain Diataxis guides, and `architecture/` holding UP governance records.
+3. **Use-Case-Driven Two-Tier Visual Pipeline + Tracked Parametric Data + 6-Folder Decoupled Layout:** Adopt a Core Tier (Markdown, Mermaid, D2, Python `matplotlib`/`aerosandbox`, and Inkscape layered SVG) for immediate 2D diagrams, cutaways, and plots, paired with an optional Phase-2 Geometry Tier (OpenVSP + CadQuery) driven by citation-backed YAML specs in `data/specs/`, outputting presentation-agnostic `.svg` and `.glb` visuals into `aircraft/visuals/`, consumed by Markdown articles (`aircraft/{planes,systems,concepts}/`) and a zero-build browser 3D viewer (`viewer/`).
 
 ## 4. Decision Outcome
 
-**Chosen Option:** Option 3 — **Two-Tier Scripted Visual Pipeline + Tracked Parametric Data + 5-Folder Domain/System Layout**.
+**Chosen Option:** Option 3 — **Use-Case-Driven Two-Tier Visual Pipeline + Tracked Parametric Data + 6-Folder Decoupled Layout**.
 
 ### 4.1 Adopted Architecture
 
-1. **Core Tier (Lightweight, 100% CLI-Reproducible):**
-   * **Markdown + Mermaid:** High-level conceptual flows, sequence diagrams, and state transitions inline in documentation.
-   * **D2 (Terrastruct):** Complex subsystem architectures (avionics bus topologies, fuel/hydraulic routing, layered system blocks) compiled to deterministic SVG.
-   * **Python `scripts/` (`matplotlib`, `schemdraw`, `aerosandbox`):** Quantitative aerodynamic/performance plots, electrical/control schematics, and airfoil analyses compiled deterministically into `aircraft/visuals/`.
-2. **Geometry Tier (Accurate 3D & Cutaways):**
-   * **OpenVSP:** Parametric full-aircraft geometry (airfoils, fuselages, nacelles, control surfaces) exporting orthographic 3-views (`EXPORT_SVG`), aerodynamic cross-sections, and 3D meshes (`EXPORT_GLTF`, `EXPORT_OBJ`, `EXPORT_STL`) via scripted Python workflows.
-   * **CadQuery:** Code-first parametric B-Rep mechanical CAD for aircraft components (wing ribs, spars, actuators, turbine blades, landing gear linkages) outputting hidden-line-removed SVG technical projections (`exportType='SVG'`), STEP archival solids, and binary glTF (`.glb`) / PNG renders via `scripts/`.
-3. **Decoupled Presentation & Multi-Consumer Asset Contract:**
-   * **Presentation-Agnostic Storage Invariant:** All generated outputs in `aircraft/visuals/` must be stored strictly in open, standard formats (`.svg`, `.png`, `.glb`, `.stl`) with **zero presentation-specific wrappers, hardcoded viewer URLs, or UI markup** embedded inside them. Data (`data/`) and aircraft information (`aircraft/`) must remain completely independent of how they are displayed.
+1. **Core Tier (Day-One, Lightweight 2D Vector Pipeline):**
+   * **Markdown + Mermaid:** High-level conceptual flows, stage sequences, and regime transitions inline in Markdown.
+   * **D2 (Terrastruct):** Subsystem architectures (propulsion stage maps, airflow/fuel paths, layered functional blocks) compiled to deterministic `.svg`.
+   * **Python `scripts/` (`matplotlib`, `aerosandbox`):** Quantitative aerodynamic plots (pressure coefficient $C_p$, drag-divergence curves, airfoil sections, flight envelopes) compiled deterministically to `.svg`.
+   * **Inkscape / Layered SVG Annotation (`data/diagrams/`):** Precision 2D engineering illustrations—engine cutaways (J58, F110 afterburner), annotated transonic shockwave overlays (F-106, P-38), and side-by-side control-surface diagrams (wing-warping, ailerons vs. tailerons vs. elevators)—stored as clean, diffable `.svg`.
+2. **Geometry Tier (Optional Phase 2 — Parametric 3D & 2D Projections):**
+   * **OpenVSP:** Parametric full-aircraft geometry (airfoils, fuselages, nacelles, control surfaces) exporting orthographic 3-views (`EXPORT_SVG`) and compact 3D meshes (`EXPORT_GLTF` → `.glb`) via scripted Python workflows.
+   * **CadQuery:** Code-first parametric B-Rep mechanical CAD for aircraft components (wing ribs, spars, afterburner stages, actuators, control-surface linkages) outputting hidden-line-removed `.svg` technical projections and `.glb` 3D models via `scripts/`.
+3. **Supported Rendering Outputs (2D SVG & 3D Modeling):**
+
+| Category | Rendering Type | Primary Tool(s) | Output Format | Target Folder | Use-Case Examples |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **2D Diagrams** | Conceptual flows & state transitions | Mermaid (inline) | Markdown / SVG | Inline in `aircraft/` | J58 subsonic vs. Mach 3 mode switching |
+| **2D Schematics** | Subsystem & engine stage block diagrams | D2 | `.svg` | `aircraft/visuals/diagrams/` | F110-GE-400 afterburner stages; J58 bleed-bypass flow |
+| **2D Plots** | Aerodynamic & performance charts ($C_p$, $C_D$ vs. Mach, airfoil polars) | Matplotlib, AeroSandbox | `.svg` | `aircraft/visuals/plots/` | P-38 compressibility drag rise; airfoil pressure profiles |
+| **2D Annotated Illustrations** | Cutaways, shockwave overlays & control-surface comparisons | Inkscape / Layered SVG | `.svg` | `aircraft/visuals/illustrations/` | F-106 transonic shockwaves; wing-warping vs. ailerons vs. tailerons |
+| **2D Engineering Projections** | Dimensioned orthographic 3-views & hidden-line CAD cross-sections | OpenVSP, CadQuery | `.svg` | `aircraft/visuals/projections/` | B-25 3-view layout; F-106 area-ruled waist profile |
+| **3D Airframe Models** | Interactive full-aircraft outer mold line meshes | OpenVSP | `.glb` | `aircraft/visuals/models/` | Spin/zoom F-106 delta wing & waisting in `viewer/` |
+| **3D Component Models** | Interactive mechanical parts & cutaway sub-assemblies | CadQuery | `.glb` | `aircraft/visuals/models/` | Inspect J58 inlet spike or F110 variable nozzle in `viewer/` |
+
+4. **Decoupled Presentation & Multi-Consumer Asset Contract:**
+   * **Presentation-Agnostic Storage Invariant:** All generated outputs in `aircraft/visuals/` must be stored strictly in open, standard formats (`.svg` for 2D, `.glb` for 3D) with **zero presentation-specific wrappers, hardcoded viewer URLs, or UI markup** embedded inside them. Data (`data/`) and aircraft information (`aircraft/`) must remain completely independent of how they are displayed.
    * **Multi-Consumer Access:** Any presentation layer capable of rendering a given format can consume `aircraft/visuals/` directly without modifying the underlying assets:
-     * *Markdown Readers & GitHub UI:* `aircraft/catalog/*.md` articles reference `.svg` and `.png` files natively and link out to `viewer/` for interactive 3D inspection; GitHub UI also natively previews `.stl` files.
-     * *Browser 3D Viewer (`viewer/`):* A zero-build, standalone presentation layer (`viewer/index.html`, `viewer/viewer.js`, `viewer/style.css`) using `<model-viewer>` that dynamically loads any `.glb` from `aircraft/visuals/models/` via query parameters (e.g., `viewer/?model=<id>`) over local HTTP (`python3 -m http.server`) or GitHub Pages.
+     * *Markdown Readers & GitHub UI:* Articles in `aircraft/{planes,systems,concepts}/` embed `.svg` visuals natively and link out to `viewer/` for interactive 3D inspection.
+     * *Browser 3D Viewer (`viewer/`):* A zero-build, standalone presentation layer (`viewer/index.html`, `viewer/viewer.js`, `viewer/style.css`) using `<model-viewer>` that reads `aircraft/registry.json` natively (no YAML parser or build step) and loads any `.glb` from `aircraft/visuals/models/` via query parameters (e.g., `viewer/?model=<id>`) over local HTTP (`python3 -m http.server`) or GitHub Pages.
      * *Future Presentation Layers:* Static site generators (MkDocs, Quarto), PDF/Typst publications, or desktop CAD/mesh viewers can be added, swapped, or removed without altering `data/`, `scripts/`, or `aircraft/visuals/`.
-4. **Parametric Specification & Provenance Tracking (`data/specs/`):**
-   * **Decoupled Data Manifests:** Hardcoding aircraft or component dimensions inside Python scripts is prohibited. Every OpenVSP and CadQuery script must ingest a version-controlled YAML manifest under `data/specs/<aircraft-or-part>.yaml` and reference tracked airfoil `.dat` coordinate files under `data/airfoils/`.
-   * **Required Geometry Inputs:**
-     * *OpenVSP (Outer Mold Line & Aerodynamics):* Primary reference geometry (wingspan $b$, length, height, $S_{\text{ref}}$, MAC $\bar{c}$, taper $\lambda$, sweep $\Lambda_{c/4}$, dihedral $\Gamma$, incidence/twist), exact airfoil designations or UIUC/NASA `.dat` coordinates, fuselage/nacelle longitudinal station tables, control-surface hinge-line fractions/deflection limits, and aircraft datum/CG stations.
-     * *CadQuery (Internal Structure & Mechanical Components):* Explicit unit declarations (`mm` or `in`—never implicitly mixed), spar web/cap profiles, rib pitch, skin gauges, actuator bore/stroke, fastener/lug geometry, kinematic joint axes/states, and section-cut plane definitions.
-   * **Mandatory Citations & Fidelity Tiers:** Every spec manifest must declare a `sources` block referencing primary authorities recorded in `aircraft/bibliography.md` (FAA Type Certificate Data Sheets, NASA Technical Reports, Pilot's Operating Handbooks, Flight/Maintenance Manuals, or Air Zoo museum measurements) and tag parameters with an explicit fidelity tier:
+5. **Parametric Specification & Provenance Tracking (`data/specs/`):**
+   * **Scope of Strict YAML Specs:** Hardcoding real aircraft or component dimensions inside Python scripts is prohibited—every real-airframe OpenVSP, CadQuery, or historical-data script must ingest a version-controlled YAML manifest under `data/specs/<aircraft-or-part>.yaml` and reference tracked airfoil `.dat` coordinate files under `data/airfoils/`. Generic conceptual teaching diagrams (e.g., generic aileron vs. elevator sketches) do not require a YAML spec manifest.
+   * **Required Spec Categories:**
+     * *Historical & Variant Metadata (UC-01):* Development timeline, service dates, variant comparison tables (e.g., B-25B vs. B-25J), and baseline weights/performance.
+     * *OpenVSP Geometry (Outer Mold Line & Aerodynamics):* Reference geometry (wingspan $b$, length, height, $S_{\text{ref}}$, MAC $\bar{c}$, taper $\lambda$, sweep $\Lambda_{c/4}$, dihedral $\Gamma$, twist), airfoil designations or `.dat` files, fuselage/nacelle station tables, control surfaces, and datum/CG.
+     * *CadQuery Mechanical Dimensions:* Explicit unit declarations (`mm` or `in`—never implicitly mixed), structural profiles, kinematic axes/states, and section-cut planes.
+   * **Mandatory Citations & Fidelity Tiers:** Every spec manifest must declare a `sources` block referencing primary authorities recorded in `aircraft/bibliography.md` (FAA TCDS, NASA/NACA Technical Reports, POHs, Flight/Maintenance Manuals, or Air Zoo museum measurements) and tag parameters with an explicit fidelity tier:
      * `verified`: Directly sourced from primary engineering documentation or physical measurement.
      * `derived`: Mathematically computed from verified parameters (e.g., $AR = b^2 / S_{\text{ref}}$).
      * `estimated`: Scaled from 3-views or representative engineering geometry for conceptual illustration.
-   * **Automated Pre-Render Validation:** A JSON Schema (`data/specs/schema.json`) enforced by `scripts/validate_specs.py` must verify unit consistency, required source citations, and geometric sanity constraints before any Geometry Tier render executes.
-5. **Repository Layout (6 Single-Purpose Top-Level Folders):**
+   * **Automated Validation (`scripts/validate_repo.py`):** A JSON Schema (`data/specs/schema.json`) and repository integrity script validate unit consistency, required citations, fidelity tiers, `aircraft/registry.json` structure, and broken image/viewer links across Markdown articles.
+6. **Repository Layout (6 Single-Purpose Top-Level Folders):**
    * Local development path follows Homelab Systems Lifecycle convention: `~/src/github.com/mnaatjes/airzoo-aircraft/`.
-   * `aircraft/`: All domain aircraft content—master registry (`aircraft/registry.yaml`), primary bibliography (`aircraft/bibliography.md`), research notes (`aircraft/research/`), finished aircraft & component Markdown articles (`aircraft/catalog/`), and presentation-agnostic compiled visuals (`aircraft/visuals/`).
-   * `data/`: Raw parametric inputs consumed by scripts (`data/specs/`, `data/airfoils/`, `data/diagrams/`, `data/cad/`).
-   * `scripts/`: Reproducible validation (`validate_specs.py`) and visual generation scripts (`diagrams/`, `plots/`, `openvsp/`, `cadquery/`) transforming `data/` into `aircraft/visuals/`.
-   * `viewer/`: Decoupled, zero-build browser 3D presentation layer (`index.html`, `viewer.js`, `style.css`) consuming `.glb` files from `aircraft/visuals/models/` locally or via GitHub Pages.
-   * `docs/`: Strictly system and toolchain user documentation following the four-quadrant Diataxis framework (`tutorials/`, `how-to/`, `reference/`, `explanation/`). **Invariant:** `docs/` must NEVER contain aircraft facts, research notes, or aircraft catalog entries.
-   * `architecture/`: Internal Unified Process governance plane (`architecture/adr/`, etc.).
+   * `aircraft/`: All domain content—JSON master registry (`aircraft/registry.json`), primary bibliography (`aircraft/bibliography.md`), research notes (`aircraft/research/`), articles organized into `planes/`, `systems/`, and `concepts/`, and presentation-agnostic visuals (`aircraft/visuals/`).
+   * `data/`: Raw inputs consumed by scripts (`data/specs/`, `data/airfoils/`, `data/diagrams/`).
+   * `scripts/`: Reproducible validation (`validate_repo.py`) and visual generation scripts (`diagrams/`, `plots/`, `openvsp/`, `cadquery/`) transforming `data/` into `aircraft/visuals/`.
+   * `viewer/`: Decoupled, zero-build browser 3D presentation layer (`index.html`, `viewer.js`, `style.css`) reading `aircraft/registry.json` and `.glb` models from `aircraft/visuals/models/`.
+   * `docs/`: Strictly system and toolchain user documentation following the four-quadrant Diataxis framework (`tutorials/`, `how-to/`, `reference/`, `explanation/`). **Invariant:** `docs/` must NEVER contain aircraft facts, research notes, or aircraft articles.
+   * `architecture/`: Internal Unified Process governance plane (`architecture/adr/`, `architecture/use-cases/`, plus additional UP disciplines provisioned only when needed).
 
 ### 4.2 Full Directory Topology
 
@@ -76,32 +90,33 @@ airzoo-aircraft/
 |-- README.md                                 # Top-level repository overview & toolchain guide
 |-- pyproject.toml                            # Python environment & Core/Geometry dependencies
 |-- aircraft/                                 # Domain Content: Aircraft Knowledge & Finished Visuals
-|   |-- registry.yaml                         # Master registry of tracked aircraft & components
-|   |-- bibliography.md                       # Primary manuals, NASA reports, books & museum sources
+|   |-- registry.json                         # Machine-readable registry (read natively by viewer/)
+|   |-- bibliography.md                       # Primary manuals, NASA/NACA reports, books & museum sources
 |   |-- research/                             # Research notes & engineering background
-|   |-- catalog/                              # Finished aircraft & component Markdown articles
+|   |-- planes/                               # Specific aircraft profiles (e.g., B-25, SR-71, F-106, P-38)
+|   |-- systems/                              # Engine & subsystem deep-dives (e.g., J58, F110-GE-400)
+|   |-- concepts/                             # Cross-aircraft theory & comparisons (e.g., compressibility, controls)
 |   \-- visuals/                              # Presentation-agnostic compiled visual outputs
-|       |-- diagrams/                         # Compiled D2 & Schemdraw SVGs
+|       |-- diagrams/                         # Compiled D2 subsystem & stage SVGs
 |       |-- plots/                            # Compiled Matplotlib & AeroSandbox SVGs
+|       |-- illustrations/                    # Annotated Inkscape / layered SVG cutaways & flow diagrams
 |       |-- projections/                      # OpenVSP & CadQuery 2D orthographic SVGs
-|       |-- renders/                          # Shaded & cutaway PNGs (Blender/PyVista)
-|       \-- models/                           # Standard 3D meshes (.glb, .stl)
+|       \-- models/                           # Standard 3D meshes (.glb) for interactive viewing
 |-- data/                                     # Raw Authoritative Inputs (Read by Scripts)
-|   |-- specs/                                # Single-source-of-truth YAML manifests
+|   |-- specs/                                # Single-source-of-truth YAML manifests (geometry & variants)
 |   |   |-- schema.json                       # JSON Schema enforcing units, citations & fidelity
-|   |   \-- <aircraft-or-part>.yaml           # Citation-backed dimensions & lofting tables
+|   |   \-- <aircraft-or-part>.yaml           # Citation-backed dimensions, variants & lofting tables
 |   |-- airfoils/                             # Tracked UIUC / NASA airfoil coordinate files (.dat)
-|   |-- diagrams/                             # Raw D2 (.d2) and manual SVG sources
-|   \-- cad/                                  # Archival CAD source files (.vsp3, .step)
+|   \-- diagrams/                             # Raw D2 (.d2) and editable Inkscape SVG sources
 |-- scripts/                                  # Reproducible Validation & Rendering Pipeline
-|   |-- validate_specs.py                     # Pre-render schema, unit & citation validator
-|   |-- diagrams/                             # D2 & Schemdraw schematic generators
+|   |-- validate_repo.py                      # Validates specs, citations, registry.json & Markdown links
+|   |-- diagrams/                             # D2 schematic build scripts
 |   |-- plots/                                # Matplotlib & AeroSandbox plot generators
-|   |-- openvsp/                              # OpenVSP parametric 3-view & mesh generators
-|   \-- cadquery/                             # CadQuery parametric component & cutaway generators
+|   |-- openvsp/                              # Phase 2: OpenVSP parametric 3-view & .glb generators
+|   \-- cadquery/                             # Phase 2: CadQuery parametric component & .glb generators
 |-- viewer/                                   # Decoupled Presentation Layer (Zero-Build 3D Browser)
 |   |-- index.html                            # Loads aircraft/visuals/models/*.glb via <model-viewer>
-|   |-- viewer.js                             # Reads query params / registry to mount selected model
+|   |-- viewer.js                             # Fetches aircraft/registry.json & mounts selected model
 |   \-- style.css                             # Layout, camera reset & lighting controls
 |-- docs/                                     # System & Toolchain Guide ONLY (Strict Diataxis)
 |   |-- tutorials/                            # Step-by-step lessons for using this repository
@@ -109,39 +124,37 @@ airzoo-aircraft/
 |   |-- reference/                            # Script CLI flags, YAML spec fields & tool options
 |   \-- explanation/                          # How the validation & rendering pipeline works
 \-- architecture/                             # Maintainer / Engineering Plane (Unified Process)
-    |-- README.md                             # Dual-root governance contract & discipline index
-    |-- adr/                                  # Immutable Architectural Decision Records (MADR 3.0)
+    |-- README.md                             # Governance contract & discipline index
+    |-- adr/                                  # Architectural Decision Records (MADR 3.0)
     |   |-- README.md                         # MADR 3.0 contract & sequential decision index
     |   \-- 0001_two_tier_visual_toolchain_and_repo_layout.md
-    |-- designs/                              # Software Design Documents (IEEE 1016, on demand)
-    |-- use-cases/                            # RUP Use-Case Specifications (on demand)
-    |-- rfcs/                                 # Collaborative Engineering RFCs (on demand)
-    |-- risk/                                 # Boehm Master Risk Register (on demand)
-    \-- api/                                  # OpenAPI / AsyncAPI Contracts (on demand)
+    \-- use-cases/                            # RUP Sea-Level Use-Case Specifications (UC-01..UC-04)
+        |-- README.md
+        \-- UC-NN_*.md
 ```
 
 ### 4.3 Positive Consequences
 
-* Every top-level folder has one clear purpose and unique name—eliminating `assets/` vs. `docs/assets/` ambiguity.
-* Full presentation decoupling guarantees that `aircraft/visuals/` can be consumed simultaneously by Markdown, `viewer/`, GitHub UI, PDF/Typst, or future static sites without re-exporting or modifying assets.
-* Strict Diataxis boundary keeps `docs/` purely focused on operating the repository and toolchain, while `aircraft/` cleanly houses all domain research, citations, registry entries, articles, and finished visuals.
-* Unidirectional data flow (`data/` → `scripts/` → `aircraft/visuals/` → any consumer such as `aircraft/catalog/` or `viewer/`) makes provenance and regeneration obvious.
-* Zero-build `viewer/` enables instant local and GitHub Pages interactive 3D inspection without Node.js or site-generator overhead.
+* Every folder and tool directly serves UC-01 through UC-04 with zero extraneous dependencies (`schemdraw`, Blender, duplicate `.stl`, unused `architecture/api/` removed).
+* Splitting `aircraft/` into `planes/`, `systems/`, and `concepts/` prevents mixing individual aircraft profiles with cross-aircraft comparisons and flight-physics theory.
+* Using `aircraft/registry.json` enables `viewer/` to remain 100% zero-build while reading the same registry as validation scripts.
+* Full presentation decoupling guarantees that `aircraft/visuals/` (`.svg` and `.glb`) can be consumed simultaneously by Markdown, `viewer/`, or any future renderer without modifying assets.
+* Strict Diataxis boundary keeps `docs/` purely focused on operating the repository and toolchain.
 
 ### 4.4 Negative Consequences
 
-* Contributors working on Geometry Tier assets must install additional native dependencies (OpenVSP, CadQuery/OCCT, and optionally headless Blender or PyVista).
-* Authoring and validating citation-backed YAML manifests (`data/specs/`) adds upfront rigor before rendering new aircraft or components.
-* Storing generated SVG/PNG/GLB artifacts under `aircraft/visuals/` requires discipline (or CI verification) to keep generated outputs synchronized with `scripts/` and `data/specs/` sources.
-* Local browser inspection of `viewer/` requires serving the repository over HTTP (`python3 -m http.server`) rather than `file://` due to browser CORS restrictions on `.glb` fetches.
+* Contributors opting into Phase-2 Geometry Tier 3D models must install native OpenVSP and/or CadQuery/OCCT dependencies.
+* Authoring and validating citation-backed YAML manifests (`data/specs/`) adds upfront rigor before rendering real aircraft or component specs.
+* Editable Inkscape SVG illustrations (`data/diagrams/`) require visual review in addition to text diffs when complex cutaway paths change.
+* Local browser inspection of `viewer/` requires serving the repository over HTTP (`python3 -m http.server`) rather than `file://` due to browser CORS restrictions on `.glb` and `.json` fetches.
 
 ## 5. Validation & Touchpoints
 
 * **Repository Root:** `~/src/github.com/mnaatjes/airzoo-aircraft/` initialized on `main` and synced to `https://github.com/mnaatjes/airzoo-aircraft`.
-* **Governance Plane:** `architecture/README.md` and `architecture/adr/README.md` enforce MADR 3.0 and boundary invariants.
+* **Governance Plane:** `architecture/README.md`, `architecture/adr/README.md`, and `architecture/use-cases/README.md` enforce MADR 3.0, RUP Sea-Level, and boundary invariants.
 * **Future Implementation Touchpoints:**
-  * Provision `aircraft/{research,catalog,visuals/{diagrams,plots,projections,renders,models}}/`, `aircraft/registry.yaml`, and `aircraft/bibliography.md`.
-  * Provision `data/{specs,airfoils,diagrams,cad}/`, `data/specs/schema.json`, and `scripts/validate_specs.py` to enforce unit, citation, and fidelity-tier invariants prior to rendering.
-  * Provision `viewer/{index.html,viewer.js,style.css}` as a zero-build `<model-viewer>` presentation layer reading `aircraft/visuals/models/*.glb` locally and on GitHub Pages.
+  * Provision `aircraft/{research,planes,systems,concepts,visuals/{diagrams,plots,illustrations,projections,models}}/`, `aircraft/registry.json`, and `aircraft/bibliography.md`.
+  * Provision `data/{specs,airfoils,diagrams}/`, `data/specs/schema.json`, and `scripts/validate_repo.py` to enforce unit, citation, fidelity-tier, and broken-link checks.
+  * Provision `viewer/{index.html,viewer.js,style.css}` reading `aircraft/registry.json` and `aircraft/visuals/models/*.glb`.
   * Provision `docs/{tutorials,how-to,reference,explanation}/` strictly for repository and toolchain documentation.
-  * Add Python environment manifest (`pyproject.toml`) and generator scripts under `scripts/` for Core Tier (`matplotlib`, `schemdraw`, `aerosandbox`, D2) and Geometry Tier (`OpenVSP`, `CadQuery`) outputs into `aircraft/visuals/`.
+  * Add `pyproject.toml` and Core Tier scripts (`matplotlib`, `aerosandbox`, D2) first, followed by optional Phase-2 Geometry Tier scripts (`OpenVSP`, `CadQuery`).

@@ -1,0 +1,121 @@
+id: "j58-p4"
+name: "Pratt & Whitney J58-P4 (JT11D-20)"
+aircraft: "Lockheed SR-71 Blackbird"
+category: "propulsion"
+units: "in"
+
+sources:
+  - id: "nasa-cr-1999-206584"
+    title: "NASA Dryden / SR-71 Propulsion System Overview (J58-P4)"
+    type: "government_report"
+    notes: "Primary reference for J58 bleed-bypass cycle, 9-stage compressor, 6 bypass tubes, and 2-stage turbine."
+  - id: "pw-j58-public-spec"
+    title: "Pratt & Whitney J58 (JT11D-20) Published Specification Sheet"
+    type: "manufacturer_spec"
+    notes: "Overall engine length (180 in basic / 214 in with ejector), max diameter (50 in), dry weight (~6,000 lb)."
+
+envelope:
+  length_basic:
+    value: 180.0
+    fidelity: "verified"
+    source: "pw-j58-public-spec"
+    notes: "Basic engine length excluding translating inlet spike and rear ejector shroud."
+  length_with_ejector:
+    value: 214.0
+    fidelity: "verified"
+    source: "pw-j58-public-spec"
+    notes: "Total installed engine length including rear convergent-divergent ejector nozzle."
+  max_diameter:
+    value: 50.0
+    fidelity: "verified"
+    source: "pw-j58-public-spec"
+    notes: "Maximum outer casing diameter including external bypass bleed duct envelope."
+  dry_weight_lb:
+    value: 6000.0
+    fidelity: "verified"
+    source: "pw-j58-public-spec"
+    notes: "Approximate dry engine weight in pounds."
+
+architecture:
+  compressor_stages:
+    value: 9
+    fidelity: "verified"
+    source: "nasa-cr-1999-206584"
+  bypass_bleed_tubes:
+    value: 6
+    fidelity: "verified"
+    source: "nasa-cr-1999-206584"
+    notes: "Six external tubes routing ~20% of 4th-stage compressor air directly to the afterburner above Mach 2.2."
+  bypass_tap_stage:
+    value: 4
+    fidelity: "verified"
+    source: "nasa-cr-1999-206584"
+  combustor_cans:
+    value: 8
+    fidelity: "verified"
+    source: "nasa-cr-1999-206584"
+  turbine_stages:
+    value: 2
+    fidelity: "verified"
+    source: "nasa-cr-1999-206584"
+
+# Longitudinal cutaway stations (x=0 at compressor inlet face, positive aft, units: in).
+# Internal axial station bounds are representative engineering proportions scaled to the
+# verified 214 in overall length and 50 in maximum diameter.
+stations:
+  inlet_cone_ref:
+    x_start: -38.0
+    x_end: 0.0
+    radius_start: 0.0
+    radius_end: 11.5
+    fidelity: "estimated"
+    source: "nasa-cr-1999-206584"
+    notes: "Conceptual reference for translating nacelle inlet spike ahead of compressor face."
+  compressor:
+    x_start: 0.0
+    x_end: 58.0
+    outer_radius_start: 19.5
+    outer_radius_end: 16.5
+    hub_radius_start: 7.5
+    hub_radius_end: 11.5
+    fidelity: "estimated"
+    source: "nasa-cr-1999-206584"
+  combustor:
+    x_start: 58.0
+    x_end: 90.0
+    outer_radius: 17.5
+    hub_radius: 10.0
+    fidelity: "estimated"
+    source: "nasa-cr-1999-206584"
+  turbine:
+    x_start: 90.0
+    x_end: 114.0
+    outer_radius_start: 17.5
+    outer_radius_end: 19.0
+    hub_radius_start: 10.5
+    hub_radius_end: 9.0
+    fidelity: "estimated"
+    source: "nasa-cr-1999-206584"
+  afterburner:
+    x_start: 114.0
+    x_end: 180.0
+    outer_radius: 21.5
+    flameholder_x: 126.0
+    fidelity: "estimated"
+    source: "nasa-cr-1999-206584"
+  ejector_nozzle:
+    x_start: 180.0
+    x_end: 214.0
+    outer_radius_start: 22.0
+    throat_x: 194.0
+    throat_radius: 15.5
+    exit_radius: 20.5
+    fidelity: "estimated"
+    source: "pw-j58-public-spec"
+  bypass_tubes:
+    x_tap: 26.0
+    x_inject: 118.0
+    tube_center_radius: 23.0
+    tube_half_width: 1.8
+    fidelity: "estimated"
+    source: "nasa-cr-1999-206584"
